@@ -116,6 +116,8 @@ def build_data(
                 "outcome": a["outcome"],
                 "window": _fmt_window(a["start"], a["end"], tz),
                 "peak_score": round(a["peak_score"], 3),
+                # every confidence signal seen during the Opportunity's life
+                "signals": [sig["text"] for sig in a.get("signals_seen", [])],
                 "archived_at": a["archived_at"],
                 "archived_str": datetime.fromtimestamp(a["archived_at"], ZoneInfo(tz)).strftime(
                     "%a %b %-d"
@@ -141,6 +143,11 @@ def _esc(s: str) -> str:
     return html.escape(str(s))
 
 
+def _signals_html(texts: list[str] | None) -> str:
+    """The ✈️ confidence-signal line, or nothing when there are none."""
+    return f'<div class="signals">✈️ {_esc(" · ".join(texts))}</div>' if texts else ""
+
+
 def render_html(data: dict) -> str:
     op_cards = []
     if not data["opportunities"]:
@@ -153,11 +160,7 @@ def render_html(data: dict) -> str:
         maps = f'https://maps.google.com/?q={o["lat"]},{o["lon"]}'
         others = ""
         drivers = f'<div class="drivers">{_esc(o["drivers"])}</div>' if o["drivers"] else ""
-        signals = (
-            f'<div class="signals">✈️ {_esc(" · ".join(o["signals"]))}</div>'
-            if o.get("signals")
-            else ""
-        )
+        signals = _signals_html(o.get("signals"))
         op_cards.append(
             f"""<article class="opp" id="{_esc(o['anchor'])}">
   <div class="opp-head">
@@ -202,10 +205,11 @@ def render_html(data: dict) -> str:
         for hh in data["history"]:
             otext, ocls = OUTCOME.get(hh["outcome"], (hh["outcome"].title(), "ended"))
             tier_txt = "Exceptional" if hh["tier"] == "exceptional" else "Notable"
+            hsignals = _signals_html(hh.get("signals"))
             hist_rows.append(
                 f"<tr><td><span class='outcome {ocls}'>{otext}</span></td>"
                 f"<td>{hh['emoji']} {_esc(hh['label'])}</td><td>{_esc(hh['spot'])}</td>"
-                f"<td>{_esc(hh['window'])}</td>"
+                f"<td>{_esc(hh['window'])}{hsignals}</td>"
                 f"<td class='thr'>{tier_txt} · {hh['peak_score']:.2f}</td></tr>"
             )
         history_section = f"""

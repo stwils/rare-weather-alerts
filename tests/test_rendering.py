@@ -76,6 +76,50 @@ def test_cancellation_push_is_unchanged():
     assert body == "The Exceptional window Sun Sep 20 10:00–13:00 no longer holds."
 
 
+def _record(signals=None) -> dict:
+    record = {
+        "spot": "mt-hood", "phenomenon": "lenticular", "start": T_1700, "end": T_2000,
+        "peak_score": 0.91, "tier": "exceptional", "outcome": "ended", "archived_at": T_2000,
+    }
+    if signals:
+        record["signals_seen"] = signals
+    return record
+
+
+SEEN = [
+    {"name": "wave_airmet", "text": "wave AIRMET active", "first_seen": T_1700, "last_seen": T_1700},
+    {"name": "wave_pireps", "text": "2 PIREPs reporting wave", "first_seen": T_1700, "last_seen": T_2000},
+]
+
+
+def _history_row(record: dict) -> str:
+    page = dashboard.render_html(dashboard.build_data(CFG, [HOOD], {}, [], {}, T_2000, [record]))
+    start = page.index("<tbody>", page.index("Recent history"))
+    return page[start : page.index("</tr>", start)]
+
+
+def test_history_row_shows_accumulated_signals():
+    row = _history_row(_record(SEEN))
+    assert "wave AIRMET active" in row
+    assert "2 PIREPs reporting wave" in row
+
+
+def test_history_row_without_signals_is_unchanged():
+    assert _history_row(_record()) == (
+        "<tbody><tr><td><span class='outcome ended'>Ended</span></td>"
+        "<td>\N{CLOUD}\ufe0f Lenticular</td><td>Mt. Hood</td>"
+        "<td>Sun Sep 20 10:00–13:00</td>"
+        "<td class='thr'>Exceptional · 0.91</td>"
+    )
+
+
+def test_history_signals_are_in_the_published_data():
+    data = dashboard.build_data(CFG, [HOOD], {}, [], {}, T_2000, [_record(SEEN)])
+    assert data["history"][0]["signals"] == ["wave AIRMET active", "2 PIREPs reporting wave"]
+    data = dashboard.build_data(CFG, [HOOD], {}, [], {}, T_2000, [_record()])
+    assert data["history"][0]["signals"] == []
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

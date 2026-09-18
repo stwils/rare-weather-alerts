@@ -235,7 +235,7 @@ SPOTS = {
 
 def test_lenticular_opportunities_get_signals():
     hood, helens = _opp("mt-hood", "lenticular"), _opp("mt-st-helens", "lenticular")
-    aviation.attach_signals([hood, helens], SPOTS, _reports())
+    aviation.attach_signals([hood, helens], SPOTS, _reports(), now=0)
     assert _texts(hood.signals) == ["wave AIRMET active", "4 PIREPs reporting wave"]
     assert helens.signals == []
 
@@ -243,21 +243,39 @@ def test_lenticular_opportunities_get_signals():
 def test_non_lenticular_opportunities_carry_no_signals():
     # 10 km from Mt. Hood, inside the wave AIRMET, near the same PIREPs
     fog = _opp("trillium-lake", "fog")
-    aviation.attach_signals([fog], SPOTS, _reports())
+    aviation.attach_signals([fog], SPOTS, _reports(), now=0)
     assert fog.signals == []
 
 
 def test_a_failed_fetch_keeps_the_last_known_signals():
     before = [{"name": "wave_airmet", "text": "wave AIRMET active"}]
     hood = _opp("mt-hood", "lenticular", signals=before)
-    aviation.attach_signals([hood], SPOTS, None)
+    aviation.attach_signals([hood], SPOTS, None, now=0)
     assert hood.signals == before
 
 
 def test_a_successful_fetch_clears_signals_that_no_longer_hold():
     hood = _opp("mt-hood", "lenticular", signals=[{"name": "wave_airmet", "text": "wave AIRMET active"}])
-    aviation.attach_signals([hood], SPOTS, aviation.Reports(airmets=[], pireps=[]))
+    aviation.attach_signals([hood], SPOTS, aviation.Reports(airmets=[], pireps=[]), now=0)
     assert hood.signals == []
+
+
+def test_each_pass_records_what_it_saw():
+    hood = _opp("mt-hood", "lenticular")
+    aviation.attach_signals([hood], SPOTS, _reports(), now=100)
+    aviation.attach_signals([hood], SPOTS, aviation.Reports(airmets=[], pireps=[]), now=200)
+    assert hood.signals == []
+    assert [(s["name"], s["first_seen"], s["last_seen"]) for s in hood.signals_seen] == [
+        ("wave_airmet", 100, 100),
+        ("wave_pireps", 100, 100),
+    ]
+
+
+def test_a_failed_fetch_records_no_sighting():
+    hood = _opp("mt-hood", "lenticular")
+    aviation.attach_signals([hood], SPOTS, _reports(), now=100)
+    aviation.attach_signals([hood], SPOTS, None, now=200)
+    assert all(s["last_seen"] == 100 for s in hood.signals_seen)
 
 
 if __name__ == "__main__":

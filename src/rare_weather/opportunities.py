@@ -39,6 +39,28 @@ class Opportunity:
     # score (e.g. {"name": "wave_airmet", "text": "wave AIRMET active"}).
     # Never a Quality Score input and never a tiering input.
     signals: list[dict] = field(default_factory=list)
+    # Every signal any pass has seen over the Opportunity's life, with when it
+    # was first and last seen — kept after the signal itself lapses, so the
+    # archived record can be checked against ground truth.
+    signals_seen: list[dict] = field(default_factory=list)
+
+
+def accumulate_signals(seen: list[dict], current: list[dict], now: float) -> list[dict]:
+    """Fold this pass's signals into the life-long record, keyed by name.
+
+    A signal seen again keeps its first sighting and takes the latest text
+    (e.g. a PIREP count); one no longer present keeps its last sighting.
+    """
+    by_name = {s["name"]: dict(s) for s in seen}
+    for sig in current:
+        prior = by_name.get(sig["name"])
+        by_name[sig["name"]] = {
+            "name": sig["name"],
+            "text": sig["text"],
+            "first_seen": prior["first_seen"] if prior else now,
+            "last_seen": now,
+        }
+    return list(by_name.values())
 
 
 def spans_from_scores(
@@ -112,6 +134,7 @@ def reconcile(
                 tier=match.tier,
                 alerted_tier=match.tier if upgraded else opp.alerted_tier,
                 signals=opp.signals,
+                signals_seen=opp.signals_seen,
             )
             new_active.append(opp)
             if upgraded:
@@ -141,6 +164,41 @@ def reconcile(
     return new_active, events
 
 
+def archive_departures(
+    archive: list[dict], events: list[dict], now: float, retention: float
+) -> list[dict]:
+    """Add Opportunities that just left the active set to Recent History, prune
+    records older than `retention` seconds, and return it newest first.
+
+    A record carries `signals_seen` — every confidence signal seen during the
+    Opportunity's life — only when there were any, so a signal-less record is
+    shaped as it always was. "Life" ends on the last pass it was active: a
+    departing Opportunity is out of the active set before this pass's signals
+    are attached, so they are not recorded against it.
+    """
+    archive = list(archive)
+    for e in events:
+        if e["type"] not in ("cancelled", "expired"):
+            continue
+        o = e["opp"]
+        record = {
+            "spot": o.spot,
+            "phenomenon": o.phenomenon,
+            "start": o.start,
+            "end": o.end,
+            "peak_score": o.peak_score,
+            "tier": o.tier,
+            "outcome": "cancelled" if e["type"] == "cancelled" else "ended",
+            "archived_at": now,
+        }
+        if o.signals_seen:
+            record["signals_seen"] = o.signals_seen
+        archive.append(record)
+    archive = [a for a in archive if now - a["archived_at"] <= retention]
+    archive.sort(key=lambda a: a["archived_at"], reverse=True)
+    return archive
+
+
 def partition_unknown(
     active: list[Opportunity], unknown_spots: set[str], now: float
 ) -> tuple[list[Opportunity], list[Opportunity]]:
@@ -162,7 +220,14 @@ def load_state(path: Path) -> list[Opportunity]:
     if not path.exists():
         return []
     data = json.loads(path.read_text())
-    return [Opportunity(**o) for o in data.get("opportunities", [])]
+    opps = [Opportunity(**o) for o in data.get("opportunities", [])]
+    # State saved before `signals_seen` existed: its current signals were seen
+    # on the pass that wrote it, so seed the record rather than lose them if
+    # the Opportunity departs before the next successful AWC fetch.
+    for raw, o in zip(data.get("opportunities", []), opps):
+        if "signals_seen" not in raw and data.get("updated") is not None:
+            o.signals_seen = accumulate_signals([], o.signals, data["updated"])
+    return opps
 
 
 def load_updated(path: Path) -> float | None:

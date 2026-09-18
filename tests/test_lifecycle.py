@@ -10,6 +10,9 @@ from pathlib import Path
 
 from rare_weather.opportunities import (
     Opportunity,
+    accumulate_signals,
+    archive_departures,
+    load_archive,
     load_state,
     partition_unknown,
     reconcile,
@@ -170,6 +173,120 @@ def test_state_written_before_signals_existed_still_loads():
         assert load_state(path)[0].signals == []
 
 
+AIRMET = {"name": "wave_airmet", "text": "wave AIRMET active"}
+
+
+def _pireps(n):
+    return {"name": "wave_pireps", "text": f"{n} PIREPs reporting wave"}
+
+
+def test_state_written_before_accumulation_seeds_it_from_current_signals():
+    """Signals on an Opportunity saved before `signals_seen` existed were seen
+    on the pass that wrote the state — don't lose them if it departs next pass."""
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "state.json"
+        legacy = {k: v for k, v in _opp("hood", "lenticular", 10, 14).__dict__.items() if k != "signals_seen"}
+        legacy["signals"] = [AIRMET]
+        path.write_text(json.dumps({"updated": 9 * H, "opportunities": [legacy]}))
+        assert load_state(path)[0].signals_seen == [
+            {"name": "wave_airmet", "text": "wave AIRMET active", "first_seen": 9 * H, "last_seen": 9 * H}
+        ]
+
+
+def test_signals_accumulate_across_passes():
+    seen = accumulate_signals([], [AIRMET], now=1 * H)
+    seen = accumulate_signals(seen, [AIRMET, _pireps(2)], now=2 * H)
+    seen = accumulate_signals(seen, [AIRMET, _pireps(3)], now=3 * H)
+    assert seen == [
+        {"name": "wave_airmet", "text": "wave AIRMET active", "first_seen": 1 * H, "last_seen": 3 * H},
+        {"name": "wave_pireps", "text": "3 PIREPs reporting wave", "first_seen": 2 * H, "last_seen": 3 * H},
+    ]
+
+
+def test_a_signal_that_disappears_keeps_its_last_sighting():
+    seen = accumulate_signals([], [AIRMET], now=1 * H)
+    seen = accumulate_signals(seen, [AIRMET], now=2 * H)
+    seen = accumulate_signals(seen, [], now=3 * H)  # AIRMET expired
+    seen = accumulate_signals(seen, [], now=4 * H)
+    assert seen == [{"name": "wave_airmet", "text": "wave AIRMET active", "first_seen": 1 * H, "last_seen": 2 * H}]
+
+
+def test_accumulated_signals_ride_along_with_a_tracked_opportunity():
+    spans = spans_from_scores(TIMES, scores_at({10: 0.9}), 0.4, 0.8, 6)
+    active, _ = reconcile([], {("hood", "lenticular"): spans}, now=0, merge_gap_hours=6)
+    assert active[0].signals_seen == []
+    active[0].signals_seen = accumulate_signals([], [AIRMET], now=0)
+    active, _ = reconcile(active, {("hood", "lenticular"): spans}, now=0, merge_gap_hours=6)
+    assert [s["name"] for s in active[0].signals_seen] == ["wave_airmet"]
+
+
+def _departed(opp, etype="cancelled"):
+    return {"type": etype, "opp": opp, "span": None}
+
+
+def test_archived_opportunity_keeps_signals_seen_during_its_life():
+    o = _opp("hood", "lenticular", 10, 14)
+    o.signals_seen = accumulate_signals([], [AIRMET], now=5 * H)
+    o.signals_seen = accumulate_signals(o.signals_seen, [], now=6 * H)
+    o.signals = []  # nothing on the final pass
+    archive = archive_departures([], [_departed(o)], now=7 * H, retention=72 * H)
+    assert archive == [
+        {
+            "spot": "hood",
+            "phenomenon": "lenticular",
+            "start": 10 * H,
+            "end": 14 * H,
+            "peak_score": 0.5,
+            "tier": "notable",
+            "outcome": "cancelled",
+            "archived_at": 7 * H,
+            "signals_seen": [
+                {"name": "wave_airmet", "text": "wave AIRMET active", "first_seen": 5 * H, "last_seen": 5 * H}
+            ],
+        }
+    ]
+
+
+def test_archived_opportunity_without_signals_has_todays_shape():
+    o = _opp("a", "fog", 10, 14)
+    archive = archive_departures([], [_departed(o, "expired")], now=15 * H, retention=72 * H)
+    assert archive == [
+        {
+            "spot": "a",
+            "phenomenon": "fog",
+            "start": 10 * H,
+            "end": 14 * H,
+            "peak_score": 0.5,
+            "tier": "notable",
+            "outcome": "ended",
+            "archived_at": 15 * H,
+        }
+    ]
+
+
+def test_only_departures_are_archived():
+    o = _opp("a", "fog", 10, 14)
+    events = [{"type": t, "opp": o, "span": None} for t in ("detected", "upgraded")]
+    assert archive_departures([], events, now=0, retention=72 * H) == []
+
+
+def test_archived_signals_survive_pruning_until_the_record_is_pruned():
+    o = _opp("hood", "lenticular", 10, 14)
+    o.signals_seen = accumulate_signals([], [AIRMET], now=5 * H)
+    archive = archive_departures([], [_departed(o)], now=7 * H, retention=72 * H)
+    newer = _opp("a", "fog", 20, 24)
+    archive = archive_departures(archive, [_departed(newer)], now=30 * H, retention=72 * H)
+    assert [a["spot"] for a in archive] == ["a", "hood"]  # newest first
+    assert archive[1]["signals_seen"][0]["name"] == "wave_airmet"
+    # round-trips through state untouched
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "state.json"
+        save_state(path, [], archive)
+        assert load_archive(path) == archive
+    archive = archive_departures(archive, [], now=80 * H, retention=72 * H)
+    assert [a["spot"] for a in archive] == ["a"]
+
+
 if __name__ == "__main__":
     test_span_merging()
     test_lifecycle()
@@ -183,4 +300,12 @@ if __name__ == "__main__":
     test_signals_ride_along_with_a_tracked_opportunity()
     test_signals_survive_a_state_round_trip()
     test_state_written_before_signals_existed_still_loads()
+    test_state_written_before_accumulation_seeds_it_from_current_signals()
+    test_signals_accumulate_across_passes()
+    test_a_signal_that_disappears_keeps_its_last_sighting()
+    test_accumulated_signals_ride_along_with_a_tracked_opportunity()
+    test_archived_opportunity_keeps_signals_seen_during_its_life()
+    test_archived_opportunity_without_signals_has_todays_shape()
+    test_only_departures_are_archived()
+    test_archived_signals_survive_pruning_until_the_record_is_pruned()
     print("all tests pass")

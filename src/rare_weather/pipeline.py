@@ -169,32 +169,17 @@ def run_once(dry_run: bool = False) -> None:
     active.extend(held)
 
     # Aviation wave reports: one fetch for the whole pass, never per Spot. A
-    # failed fetch (None) leaves last pass's signals in place.
+    # failed fetch (None) leaves last pass's signals in place and records no
+    # sighting.
     wave_spots = [s for s in spots if aviation.PHENOMENA & set(s.phenomena)]
     if wave_spots:
         reports = aviation.fetch_reports([(s.latitude, s.longitude) for s in wave_spots])
-        aviation.attach_signals(active, spot_by_id, reports)
+        aviation.attach_signals(active, spot_by_id, reports, now)
 
     # Archive opportunities that just left the active set (cancelled or elapsed),
     # and prune the history to the retention window.
     retention = cfg.raw.get("archive_retention_hours", 72) * 3600
-    for e in events:
-        if e["type"] in ("cancelled", "expired"):
-            o = e["opp"]
-            archive.append(
-                {
-                    "spot": o.spot,
-                    "phenomenon": o.phenomenon,
-                    "start": o.start,
-                    "end": o.end,
-                    "peak_score": o.peak_score,
-                    "tier": o.tier,
-                    "outcome": "cancelled" if e["type"] == "cancelled" else "ended",
-                    "archived_at": now,
-                }
-            )
-    archive = [a for a in archive if now - a["archived_at"] <= retention]
-    archive.sort(key=lambda a: a["archived_at"], reverse=True)
+    archive = opportunities.archive_departures(archive, events, now, retention)
 
     # Push only Exceptional cancellations/detections/upgrades; never plain expiry.
     pushable = [

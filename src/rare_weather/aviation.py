@@ -19,6 +19,8 @@ from datetime import datetime
 
 import requests
 
+from .opportunities import accumulate_signals
+
 GAIRMET_URL = "https://aviationweather.gov/api/data/gairmet"
 PIREP_URL = "https://aviationweather.gov/api/data/pirep"
 
@@ -249,8 +251,9 @@ def signals_for(
 PHENOMENA = {"lenticular"}
 
 
-def attach_signals(active: list, spots: dict, reports: Reports | None) -> None:
-    """Refresh each lenticular Opportunity's signals from this pass's reports.
+def attach_signals(active: list, spots: dict, reports: Reports | None, now: float) -> None:
+    """Refresh each lenticular Opportunity's signals from this pass's reports,
+    and fold them into its life-long `signals_seen`.
 
     `reports` is None when the AWC fetch failed: signals are left as they were
     (unknown is not the same as "no wave reported"), just as a failed forecast
@@ -264,3 +267,4 @@ def attach_signals(active: list, spots: dict, reports: Reports | None) -> None:
             continue
         spot = spots[o.spot]
         o.signals = signals_for(spot.latitude, spot.longitude, o.start, o.end, reports)
+        o.signals_seen = accumulate_signals(o.signals_seen, o.signals, now)

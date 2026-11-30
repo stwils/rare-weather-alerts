@@ -122,6 +122,117 @@ CONTEXT.md already defines Nowcast Alert and names aurora as the motivating case
 feed plus the existing cloud-cover scoring is most of the work. Genuinely rare,
 high payoff, and the domain language is already written.
 
+### 15. Lenticular ground truth from summit webcams
+
+Item 5 asks for a verdict per Opportunity and nobody has recorded one. For
+lenticular alone the label can be collected mechanically: Timberline, Mt. Hood
+Meadows, Skibowl and the ODOT US-26 cameras all face the peak, and a lens cloud
+is unmistakable in a still frame. Adams and St. Helens have fewer public cams
+but at least one each; Jefferson has none, and stays unlabelled.
+
+Scope:
+- `webcams:` list per Spot in `spots.yaml` (name, image URL, bearing to peak).
+- During daylight, when the lenticular score at a Spot is above the Notable
+  threshold **or** an Opportunity is active, fetch one frame per pass and
+  classify it with a vision model into `{lenticular, cap, banner, clear,
+  obscured, unusable}`. Store `(spot, time, score, label, image hash)` in
+  `data/observations.jsonl`, committed alongside state.
+- Also sample a small random fraction of *low*-score daylight hours, or the
+  dataset has no negatives and can't say anything about misses.
+- A `lenticular` label while no Opportunity is active raises a **Nowcast Alert**
+  ("confirmed on Timberline cam now") — the first use of the term CONTEXT.md
+  already defines.
+
+Done when: 30+ labelled frames exist, and a one-off script reports
+precision/recall of the current threshold against them, per factor. That table
+is what decides whether the 2026-07-25 tier override is earned back.
+
+Risks: cam URLs rot (log and skip, never fail the pass); night/whiteout frames
+must land in `unusable`, not `clear`; the classifier's own error rate should be
+spot-checked by hand on the first 20 before anything is calibrated against it.
+
+### 16. Lenticular v3: trapped-wave detection from the full profile
+
+v2 knows a wave is *possible*. It can't tell a single smooth cap from the
+stacked, downstream-repeating lens that is the photograph, because that
+distinction is about wave trapping, and trapping is set by how stability and
+wind change *through* the profile, not at two levels.
+
+Open-Meteo's forecast API — and the Historical Forecast API used for backfill,
+so ADR 0001 symmetry holds — serves temperature, RH, wind and geopotential at
+850/800/700/600/500/400/300 hPa, plus `cloud_cover_<level>hPa`. That is enough
+for:
+
+- **Scorer parameter** per layer, `l² = N²/U² − U″/U` (the curvature term can
+  be dropped at first). `l²` *decreasing* with height is the trapping
+  condition. Factor: monotonic decrease across 850→400 hPa.
+- **Froude number** `Fr = U / (N·h)` with an `obstacle_height_m` per volcano
+  Spot (summit minus mean terrain 50 km upwind; ~2500 m Hood, Adams,
+  Jefferson; ~1800 m St. Helens). `peak()` near Fr≈1.
+- **Lens altitude** from per-level cloud: cloud at 600/500 hPa with clear
+  850/925 hPa is the lenticular signature and replaces the crude
+  `moisture = peak(RH700)` guess about where the cloud is.
+- **Upstream column.** Stability and moisture should come from a second point
+  ~60 km west of each peak, not the summit column — the same trick as item 6.
+
+Method: as for v2, compute the new factors over the 2021+ climatology *first*,
+publish the distributions in `docs/lenticular-v3.md`, and only then choose
+breakpoints. v2 already showed one plausible factor (stability as a gate) is
+nearly useless here; expect the same of at least one of these. Item 15's
+labels are the only way to know which.
+
+### 17. Lit lenticular — fuse the wave and twilight scores
+
+A lens cloud at civil twilight is the shot; a grey one at noon is a record
+shot. Nothing in the system knows the difference, and the two models that
+between them do — `lenticular` and the `twilight` factor in `sunrise_sunset` —
+never meet.
+
+Smallest version: a derived phenomenon `lit_lenticular` on the four volcano
+Spots whose hourly score is `lenticular × peak(solar_elevation, −1.5, 10)`
+(the existing twilight curve), with its own thresholds from the same backfill.
+It will be rarer than either parent, which is the point. Sun azimuth already
+answers the deferred "which side" question for free: with the usual westerly
+the lens sits east of the summit and the sunset lights it from the
+photographer's side.
+
+Blocked on nothing; do it before item 16 so v3 can be judged on both.
+
+### 18. Aviation mountain-wave products as a confidence signal
+
+Pilots are told about the same waves we're trying to photograph. The Aviation
+Weather Center serves both as JSON with no key:
+
+- **AIRMET Tango / G-AIRMET** with `hazard: MTN_WAVE` (or `TURB` with a
+  mountain-wave remark) over the Cascades — issued hours ahead, valid 6h.
+- **PIREPs** within ~80 km of a Spot containing `MTN WAVE`, `MWAVE`, `LLWS`
+  remarks, or moderate+ turbulence at 10–20k ft.
+
+Neither is a Quality Score input (no backfill archive, so ADR 0001 forbids it).
+Both are *confidence*: render "wave AIRMET active" / "2 PIREPs reporting wave"
+on the Opportunity card and in the push, and log them next to each
+Opportunity so item 15 can test whether they predict the label. Same shape as
+item 8, and should share its "confidence" field.
+
+### 19. Multi-model agreement, HRRR first
+
+Item 8 proposes model agreement generically. For lenticular it matters more
+than for any other Phenomenon: the 3 km HRRR resolves the Cascade crest, the
+global models feeding `best_match` do not, and the score is mostly 700 hPa
+wind, which is exactly what terrain resolution changes.
+
+- Fetch each lenticular Spot with `models=gfs_hrrr` (48h horizon) and
+  `models=ecmwf_ifs025` in addition to the default; score each independently.
+- Confidence = fraction of models above threshold for the same window;
+  surface it on the card and in the push, and let the Exceptional push require
+  ≥2 of 3 once item 15 shows whether that costs real hits.
+- Keep thresholds calibrated on the default model only; the others vote, they
+  don't get their own percentile.
+
+Also the cheapest way to check the "Watch: ERA5 vs live" item below for the
+forecast-archive phenomena: if HRRR and the default disagree systematically on
+700 hPa wind, the calibration inherits that bias.
+
 ---
 
 ## Housekeeping

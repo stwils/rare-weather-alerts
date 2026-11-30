@@ -61,9 +61,22 @@ hourly (fetch, Exceptional pushes, the morning digest, commits
 has gone stale; [digest.yml](.github/workflows/digest.yml) is a manual "send me
 the board now" button. Pages must be enabled with **Source: GitHub Actions**.
 
-GitHub runs scheduled workflows late and sparsely — in practice the "hourly"
-cron fires ~6×/day with gaps up to ~13h. Nothing here depends on punctuality,
-but if you want true hourly cadence, the Docker option below provides it.
+GitHub runs scheduled workflows late and sparsely, and drops them under load:
+by Nov 2026 the "hourly" cron was landing ~3×/day with 8–10h gaps. The workflow
+asks twice an hour to claw some of that back, and the morning digest adds a
+"slow schedule" line whenever the last 24h had a gap over `slow_gap_hours`.
+For a dependable hourly pass, trigger it from outside:
+
+1. Create a fine-grained personal access token scoped to this repository only,
+   with **Actions: Read and write** and nothing else.
+2. In any external cron service (e.g. cron-job.org), add an hourly job that
+   sends `POST https://api.github.com/repos/stwils/rare-weather-alerts/actions/workflows/alerts.yml/dispatches`
+   with headers `Authorization: Bearer <token>`,
+   `Accept: application/vnd.github+json`, and body `{"ref":"main"}`.
+
+`workflow_dispatch` events aren't subject to schedule throttling. The cron
+entries can stay as a fallback; overlapping runs are serialised. Or run the
+Docker option below, which is hourly by construction.
 
 **Docker (Mac or Synology)**: create a `.env` with the secrets, then
 `docker compose up -d`. The daemon runs hourly; the first pass after

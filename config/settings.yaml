@@ -46,6 +46,11 @@ digest_hour: 6               # the first alert pass on/after this local hour sen
 # runs the "hourly" cron ~6x/day with gaps up to 13h (measured Aug–Sep 2026), so
 # anything under that would cry wolf on ordinary throttling.
 stale_after_hours: 18
+# Passes still running but this far apart (any gap in the last 24h) adds a
+# "slow schedule" line to the morning digest. Hourly is the design; by Nov 2026
+# GitHub was landing ~3 passes/day with 8–10h gaps, long enough to miss a dawn
+# fog window entirely.
+slow_gap_hours: 4
 max_spot_failure_fraction: 0.34  # above this, abort the pass rather than publish a hollowed-out board
 
 # Delivery. Secrets come from environment variables:

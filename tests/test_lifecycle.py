@@ -309,3 +309,55 @@ if __name__ == "__main__":
     test_only_departures_are_archived()
     test_archived_signals_survive_pruning_until_the_record_is_pruned()
     print("all tests pass")
+
+
+# --- pass cadence -----------------------------------------------------------
+
+from rare_weather.opportunities import load_pass_times, record_pass, save_state  # noqa: E402
+from rare_weather.pipeline import cadence_warning  # noqa: E402
+
+
+def test_record_pass_keeps_a_rolling_window():
+    now = 100 * H
+    times = record_pass([10 * H, 60 * H, 90 * H], now, keep_hours=48)
+    assert times == [60 * H, 90 * H, 100 * H]
+
+
+def test_cadence_quiet_when_hourly():
+    now = 100 * H
+    times = [now - k * H for k in range(30, -1, -1)]
+    assert cadence_warning(times, now, slow_gap_hours=4) is None
+
+
+def test_cadence_flags_the_november_pattern():
+    """Nov 2026: passes landing every 8–10h. Each one still succeeded, so the
+    staleness watchdog stayed silent while dawn windows went unseen."""
+    now = 100 * H
+    times = [62 * H, 71 * H, 80 * H, 90 * H, 100 * H]
+    msg = cadence_warning(times, now, slow_gap_hours=4)
+    assert msg is not None
+    assert "3 passes in the last 24h" in msg and "longest gap 10h" in msg
+
+
+def test_cadence_counts_a_gap_straddling_the_window_start():
+    now = 100 * H
+    # 70h -> 85h is a 15h gap; most of it before the 24h window opens at 76h
+    times = [70 * H] + [85 * H + k * H for k in range(16)]
+    msg = cadence_warning(times, now, slow_gap_hours=4)
+    assert msg is not None and "longest gap 15h" in msg
+
+
+def test_cadence_silent_without_history():
+    """First pass after deploy: no record to judge from, so say nothing."""
+    assert cadence_warning([100 * H], 100 * H, slow_gap_hours=4) is None
+    # Short history, all hourly: the missing time before it isn't a gap.
+    assert cadence_warning([97 * H, 98 * H, 99 * H, 100 * H], 100 * H, 4) is None
+
+
+def test_pass_times_round_trip_and_old_state_loads():
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "state.json"
+        path.write_text(json.dumps({"updated": 1, "opportunities": [], "archive": []}))
+        assert load_pass_times(path) == []  # state written before this field existed
+        save_state(path, [], [], None, [1, 2, 3])
+        assert load_pass_times(path) == [1, 2, 3]

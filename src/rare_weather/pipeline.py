@@ -206,16 +206,18 @@ def run_once(dry_run: bool = False) -> None:
     # The morning digest rides on the pass: the first one on or after the digest
     # hour sends it, however late GitHub ran the schedule. Recorded in state so
     # it goes out exactly once per local day.
+    pass_times = opportunities.record_pass(opportunities.load_pass_times(state_path), now)
     last_digest = opportunities.load_last_digest(state_path)
     if digest_due(now, tz, _digest_hour(cfg), last_digest):
-        send_digest(cfg, active, now, dry_run)
+        slow = cadence_warning(pass_times, now, cfg.raw.get("slow_gap_hours", 4))
+        send_digest(cfg, active, now, dry_run, footer=slow)
         last_digest = datetime.fromtimestamp(now, ZoneInfo(tz)).date().isoformat()
 
     data = dashboard.build_data(cfg, spots, thr, active, collected, now, archive, failed)
     if not dry_run:
         dashboard.write_site(cfg, data)
         # dry run must not consume state (including marking the digest sent)
-        opportunities.save_state(state_path, active, archive, last_digest)
+        opportunities.save_state(state_path, active, archive, last_digest, pass_times)
 
     n_exc = sum(1 for o in active if o.tier == "exceptional")
     print(
@@ -237,11 +239,41 @@ def digest_due(now: float, tz: str, digest_hour: int, last_digest: str | None) -
     return local.hour >= digest_hour and last_digest != local.date().isoformat()
 
 
+def cadence_warning(
+    pass_times: list[float], now: float, slow_gap_hours: float, window_hours: float = 24
+) -> str | None:
+    """A line for the digest if passes over the last day came too far apart.
+
+    The watchdog only notices a pass that has *stopped*. A pass that still runs
+    but only every 8–10h (GitHub's throttled "hourly" cron, Nov 2026) is worse
+    in a quieter way: a dawn fog window or a lens cloud can come and go between
+    passes, and no alert ever fires. `pass_times` includes the current pass.
+    """
+    cutoff = now - window_hours * 3600
+    recent = sorted(t for t in pass_times if t >= cutoff)
+    if len(recent) < 2:
+        return None  # not enough history yet to judge (e.g. first day after deploy)
+    # A gap that straddles the window start counts in full — but only when the
+    # pass before it is on record; otherwise it's just missing history.
+    before = [t for t in pass_times if t < cutoff]
+    points = ([max(before)] if before else []) + recent
+    longest = max(b - a for a, b in zip(points, points[1:]))
+    if longest <= slow_gap_hours * 3600:
+        return None
+    n = len(recent)
+    return (
+        f"⏱ Slow schedule: {n} pass{'' if n == 1 else 'es'} in the last {window_hours:g}h, "
+        f"longest gap {longest / 3600:.0f}h — short windows can be missed."
+    )
+
+
 def _digest_hour(cfg: Settings) -> int:
     return int(os.environ.get("RWA_DIGEST_HOUR", cfg.raw.get("digest_hour", 6)))
 
 
-def send_digest(cfg: Settings, active: list, now: float, dry_run: bool = False) -> None:
+def send_digest(
+    cfg: Settings, active: list, now: float, dry_run: bool = False, footer: str | None = None
+) -> None:
     """The morning board: every Notable+ Opportunity in the next 24h, or an
     explicit "nothing rare" — silence must always mean something definite."""
     tz = cfg.timezone
@@ -261,6 +293,8 @@ def send_digest(cfg: Settings, active: list, now: float, dry_run: bool = False) 
         n = len(todays)
         title = f"🌦 Today's board — {n} opportunit{'y' if n == 1 else 'ies'}"
         body = "\n".join(lines)
+    if footer:
+        body += "\n\n" + footer
     notify.send(
         title, body, "notable", cfg.raw["notify"]["ntfy_url"], dry_run,
         click_url=_dashboard_url(cfg),
@@ -277,7 +311,11 @@ def digest(dry_run: bool = False) -> None:
     now = time.time()
     if _report_if_stale(cfg, now, dry_run):
         return
-    send_digest(cfg, opportunities.load_state(cfg.path("state")), now, dry_run)
+    state_path = cfg.path("state")
+    slow = cadence_warning(
+        opportunities.load_pass_times(state_path), now, cfg.raw.get("slow_gap_hours", 4)
+    )
+    send_digest(cfg, opportunities.load_state(state_path), now, dry_run, footer=slow)
 
 
 def watchdog(dry_run: bool = False) -> None:

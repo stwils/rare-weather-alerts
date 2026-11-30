@@ -2,7 +2,12 @@ name: alerts
 
 on:
   schedule:
-    - cron: "8 * * * *" # hourly; GitHub may delay runs by a few minutes
+    # Two slots an hour, off the :00 rush. GitHub drops scheduled runs under
+    # load rather than queueing them (Nov 2026: ~3 of 24 hourly runs/day landed),
+    # so a second slot buys survivors, not duplicates — the concurrency group
+    # below keeps passes from overlapping. For a dependable cadence, have an
+    # external scheduler call workflow_dispatch (see README → Deploy).
+    - cron: "8,38 * * * *"
   workflow_dispatch:
 
 jobs:

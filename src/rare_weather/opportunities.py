@@ -248,6 +248,19 @@ def load_last_digest(path: Path) -> str | None:
     return json.loads(path.read_text()).get("last_digest")
 
 
+def load_pass_times(path: Path) -> list[float]:
+    """Epochs of recent successful passes (oldest first), for cadence checks."""
+    if not path.exists():
+        return []
+    return json.loads(path.read_text()).get("pass_times", [])
+
+
+def record_pass(pass_times: list[float], now: float, keep_hours: float = 48) -> list[float]:
+    """Append this pass and drop entries older than the keep window."""
+    cutoff = now - keep_hours * 3600
+    return [t for t in pass_times if t >= cutoff] + [int(now)]
+
+
 def load_archive(path: Path) -> list[dict]:
     """Past opportunities (cancelled or elapsed), kept for the retention window."""
     if not path.exists():
@@ -260,6 +273,7 @@ def save_state(
     active: list[Opportunity],
     archive: list[dict] | None = None,
     last_digest: str | None = None,
+    pass_times: list[float] | None = None,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -267,5 +281,6 @@ def save_state(
         "opportunities": [asdict(o) for o in active],
         "archive": archive or [],
         "last_digest": last_digest,
+        "pass_times": pass_times or [],
     }
     path.write_text(json.dumps(payload, indent=1))

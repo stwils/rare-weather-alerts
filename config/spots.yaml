@@ -1,32 +1,42 @@
 # Curated Spots within ~2.5 hours' drive of Portland, OR.
 # A Spot is the photographic subject the weather is scored at; picking a
 # viewpoint is the photographer's job. Phenomena: fog, storm_light,
-# sunrise_sunset, lenticular.
+# sunrise_sunset, lenticular, lit_lenticular.
+#
+# drive_minutes: typical no-traffic drive from home base to where you'd shoot
+# the Spot (for volcanoes, the nearest good viewpoint, not the summit). Rough
+# estimates — correct them from experience; "leave by" is only as good as these.
+# Seasonal road closures (e.g. Larch Mountain Rd, gated in winter) aren't modelled.
 spots:
   - id: larch-mountain
     name: Larch Mountain
     latitude: 45.5290
     longitude: -122.0890
+    drive_minutes: 60
     phenomena: [fog, sunrise_sunset]
   - id: multnomah-falls
     name: Multnomah Falls
     latitude: 45.5762
     longitude: -122.1158
+    drive_minutes: 35
     phenomena: [fog]
   - id: welches
     name: Welches
     latitude: 45.3390
     longitude: -121.9580
+    drive_minutes: 55
     phenomena: [fog, sunrise_sunset]
   - id: crown-point
     name: Crown Point / Vista House
     latitude: 45.5395
     longitude: -122.2440
+    drive_minutes: 30
     phenomena: [fog, sunrise_sunset]
   - id: rowena-crest
     name: Rowena Crest
     latitude: 45.6828
     longitude: -121.3025
+    drive_minutes: 80
     phenomena: [sunrise_sunset, storm_light]
   # Cascade volcanoes. barrier_bearing is the direction cross-barrier flow comes
   # FROM when it crosses the crest at right angles; the Cascade crest runs
@@ -35,75 +45,89 @@ spots:
     name: Mt. Hood
     latitude: 45.3735
     longitude: -121.6959
+    drive_minutes: 75
     barrier_bearing: 270
-    phenomena: [lenticular]
+    phenomena: [lenticular, lit_lenticular]
   - id: mt-st-helens
     name: Mt. St. Helens
     latitude: 46.1912
     longitude: -122.1944
+    drive_minutes: 120
     barrier_bearing: 270
-    phenomena: [lenticular]
+    phenomena: [lenticular, lit_lenticular]
   - id: mt-adams
     name: Mt. Adams
     latitude: 46.2024
     longitude: -121.4906
+    drive_minutes: 110
     barrier_bearing: 270
-    phenomena: [lenticular]
+    phenomena: [lenticular, lit_lenticular]
   - id: mt-jefferson
     name: Mt. Jefferson
     latitude: 44.6743
     longitude: -121.7997
+    drive_minutes: 130
     barrier_bearing: 270
-    phenomena: [lenticular]
+    phenomena: [lenticular, lit_lenticular]
   - id: trillium-lake
     name: Trillium Lake
     latitude: 45.2670
     longitude: -121.7398
+    drive_minutes: 75
     phenomena: [fog, sunrise_sunset]
   - id: lost-lake
     name: Lost Lake
     latitude: 45.4890
     longitude: -121.8200
+    drive_minutes: 105
     phenomena: [fog, sunrise_sunset]
   - id: cannon-beach
     name: Cannon Beach
     latitude: 45.8918
     longitude: -123.9615
+    drive_minutes: 90
     phenomena: [fog, sunrise_sunset, storm_light]
   - id: oswald-west
     name: Oswald West / Neahkahnie
     latitude: 45.7460
     longitude: -123.9650
+    drive_minutes: 100
     phenomena: [fog, sunrise_sunset]
   - id: ecola-state-park
     name: Ecola State Park
     latitude: 45.9200
     longitude: -123.9740
+    drive_minutes: 90
     phenomena: [fog, sunrise_sunset]
   - id: astoria
     name: Astoria
     latitude: 46.1810
     longitude: -123.8180
+    drive_minutes: 115
     phenomena: [fog, sunrise_sunset]
   - id: sauvie-island
     name: Sauvie Island
     latitude: 45.7030
     longitude: -122.8180
+    drive_minutes: 30
     phenomena: [fog, sunrise_sunset]
   - id: pittock-mansion
     name: Pittock Mansion
     latitude: 45.5252
     longitude: -122.7163
+    drive_minutes: 15
     phenomena: [fog, sunrise_sunset]
   - id: silver-falls
     name: Silver Falls State Park
     latitude: 44.8783
     longitude: -122.6558
+    drive_minutes: 75
     phenomena: [fog]
   - id: government-camp
     name: Government Camp
     latitude: 45.3010
     longitude: -121.7560
+    drive_minutes: 70
     # Not lenticular: this is a place you stand, not the subject. Scoring the
     # air column over the village double-counts Mt. Hood's wave and inflates
     # the regional max the thresholds are percentiles of.
@@ -112,6 +136,7 @@ spots:
     name: Hood River
     latitude: 45.7090
     longitude: -121.5120
+    drive_minutes: 65
     # Not lenticular: a viewpoint 50 km from the peak, not the peak. See
     # government-camp above.
     phenomena: [sunrise_sunset]
@@ -119,9 +144,11 @@ spots:
     name: Dufur
     latitude: 45.4530
     longitude: -121.1280
+    drive_minutes: 100
     phenomena: [storm_light, sunrise_sunset]
   - id: maupin
     name: Maupin
     latitude: 45.1750
     longitude: -121.0810
+    drive_minutes: 110
     phenomena: [storm_light]

@@ -23,6 +23,11 @@ ID = "sunrise_sunset"
 LABEL = "Sunrise/Sunset"
 EMOJI = "\N{SUNSET OVER BUILDINGS}"
 SOURCE = "era5"
+# Lead Time: how far ahead an Exceptional window may push. A judgment call
+# until verdict data can test it. Mid/high cloud amount at a given hour is
+# among the least skilful forecast fields; past ~2 days the canvas factor is
+# mostly noise.
+LEAD_TIME_HOURS = 48
 VARIABLES = [
     "cloud_cover_low",
     "cloud_cover_mid",

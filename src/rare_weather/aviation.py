@@ -248,7 +248,7 @@ def signals_for(
 
 
 # Phenomena whose Opportunities aviation wave reports speak to.
-PHENOMENA = {"lenticular"}
+PHENOMENA = {"lenticular", "lit_lenticular"}
 
 
 def attach_signals(active: list, spots: dict, reports: Reports | None, now: float) -> None:

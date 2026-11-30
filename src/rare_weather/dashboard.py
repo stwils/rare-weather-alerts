@@ -17,7 +17,9 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from . import travel
 from .config import Settings, Spot
+from .hours import peak_index
 from .scores import MODELS
 
 TIER_BADGE = {"exceptional": ("EXCEPTIONAL", "#b45309"), "notable": ("Notable", "#2563eb")}
@@ -53,14 +55,22 @@ def build_data(
     for o in sorted(active, key=lambda o: (o.tier != "exceptional", o.start)):
         spot = spot_by_id[o.spot]
         model = MODELS[o.phenomenon]
-        # driver text at the opportunity's peak hour, if we scored this run
+        # driver text at the opportunity's own peak hour, if we scored this run
         drivers = ""
         c = collected.get(o.spot)
         if c:
             scores = c["scores"].get(o.phenomenon, [])
             if scores:
-                i = max(range(len(scores)), key=scores.__getitem__)
+                i = peak_index(c["hours"]["time"], scores, o.start, o.end)
                 drivers = model.explain(c["hours"], i)
+        # An Exceptional window still beyond its Lead Time is shown but not pushed.
+        lead_h = getattr(model, "LEAD_TIME_HOURS", None)
+        held = (
+            o.tier == "exceptional"
+            and not getattr(o, "announced", True)
+            and lead_h is not None
+            and o.start - now > lead_h * 3600
+        )
         opps.append(
             {
                 "anchor": anchor(o.spot, o.phenomenon),
@@ -78,6 +88,13 @@ def build_data(
                 "peak_score": round(o.peak_score, 3),
                 "drivers": drivers,
                 "signals": [sig["text"] for sig in o.signals],
+                "leave_by": travel.leave_by_text(o, spot, now, travel.arrive_early(cfg), tz),
+                "lead_note": (
+                    f"Beyond the {lead_h}h {model.LABEL.lower()} lead time — "
+                    "no push until it comes within range"
+                    if held
+                    else ""
+                ),
             }
         )
 
@@ -161,6 +178,8 @@ def render_html(data: dict) -> str:
         others = ""
         drivers = f'<div class="drivers">{_esc(o["drivers"])}</div>' if o["drivers"] else ""
         signals = _signals_html(o.get("signals"))
+        leave = f'<div class="leave">{_esc(o["leave_by"])}</div>' if o.get("leave_by") else ""
+        lead = f'<div class="lead">{_esc(o["lead_note"])}</div>' if o.get("lead_note") else ""
         op_cards.append(
             f"""<article class="opp" id="{_esc(o['anchor'])}">
   <div class="opp-head">
@@ -170,7 +189,9 @@ def render_html(data: dict) -> str:
   </div>
   <div class="spot"><a href="{maps}" target="_blank" rel="noopener">{_esc(o['spot'])} ↗</a></div>
   <div class="window">{_esc(o['window'])} · peak {o['peak_score']:.2f}</div>
+  {leave}
   {drivers}
+  {lead}
   {signals}
 </article>"""
         )
@@ -251,6 +272,8 @@ def render_html(data: dict) -> str:
   .window {{ color:var(--muted); font-size:.9rem; margin-top:2px; }}
   .drivers {{ color:var(--muted); font-size:.82rem; margin-top:6px; font-variant-numeric:tabular-nums; }}
   .signals {{ font-size:.82rem; margin-top:6px; font-weight:600; }}
+  .leave {{ font-size:.9rem; margin-top:6px; font-weight:600; }}
+  .lead {{ color:var(--muted); font-size:.78rem; margin-top:6px; font-style:italic; }}
   .empty {{ color:var(--muted); }}
   table {{ width:100%; border-collapse:collapse; font-size:.85rem; }}
   th,td {{ text-align:left; padding:6px 8px; border-bottom:1px solid var(--line);

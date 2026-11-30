@@ -36,6 +36,11 @@ ID = "lenticular"
 LABEL = "Lenticular"
 EMOJI = "\N{CLOUD}️"
 SOURCE = "forecast_archive"
+# Lead Time: how far ahead an Exceptional window may push. A judgment call
+# until verdict data can test it. Driven by synoptic-scale 700 hPa flow, which
+# global models forecast well several days out; 700 hPa moisture is the weaker
+# link.
+LEAD_TIME_HOURS = 60
 VARIABLES = [
     "wind_speed_700hPa",
     "wind_direction_700hPa",
@@ -98,8 +103,14 @@ STAB_LOW, STAB_HIGH = 8.0, 16.0  # K over 700->500; p25 8.9, median 10.7, p95 16
 STAB_FLOOR = 0.7  # stability measured as a *weak* discriminator — see module docs
 
 
-def _factors(h: dict, i: int) -> dict[str, float] | None:
-    if h["solar_elevation"][i] <= 0:
+def _factors(h: dict, i: int, min_elevation: float = 0.0) -> dict[str, float] | None:
+    """Factor values at hour i, or None when the sun is at/below `min_elevation`.
+
+    Daylight-only by default. `lit_lenticular` lowers the gate into civil
+    twilight: a lens at ~5 km is still sunlit for a while after the sun has set
+    on the ground, and that is the shot it exists for.
+    """
+    if h["solar_elevation"][i] <= min_elevation:
         return None
     rh700 = val(h, "relative_humidity_700hPa", i)
     low = val(h, "cloud_cover_low", i)

@@ -56,13 +56,9 @@ obstacle heights), and which side of the summit the lens sits on. The tier
 override from 2026-07-25 remains in place — deciding whether v2 has earned it
 back needs verdict data (item 5), not another guess.
 
-### 7. Lead Time is defined but not implemented
+### 7. Lead Time — **built**
 
-CONTEXT.md makes Lead Time a property of each Phenomenon, and Travel Radius the
-thing it's judged against — but nothing in the code knows either. Every
-phenomenon gets a flat 3-day window. Alerting on day-3 fog implies a skill the
-forecast doesn't have. Give each model a `LEAD_TIME_HOURS` and don't raise an
-Alert beyond it (the Dashboard can still show the whole window).
+*See [Shipped](#shipped).*
 
 ### 8. Alerts carry no confidence
 
@@ -89,12 +85,9 @@ rather than an accident.
 
 ## Then — more useful in the field
 
-### 10. "Leave by" times
+### 10. "Leave by" times — **built**
 
-Travel Radius is nominally drive-time, but no Spot records one, so nothing
-checks that a window is *reachable*. Add `drive_minutes` per spot and show
-"leave by 05:40" on each card — the single most actionable number an alert can
-carry, and the thing you'd otherwise compute by hand at 5am.
+*See [Shipped](#shipped). The `drive_minutes` values are first estimates.*
 
 ### 11. Longer planning horizon for Notable
 
@@ -181,24 +174,11 @@ breakpoints. v2 already showed one plausible factor (stability as a gate) is
 nearly useless here; expect the same of at least one of these. Item 15's
 labels are the only way to know which.
 
-### 17. Lit lenticular — fuse the wave and twilight scores
+### 17. Lit lenticular — **built**
 
-A lens cloud at civil twilight is the shot; a grey one at noon is a record
-shot. Nothing in the system knows the difference, and the two models that
-between them do — `lenticular` and the `twilight` factor in `sunrise_sunset` —
-never meet.
+*See [Shipped](#shipped).*
 
-Smallest version: a derived phenomenon `lit_lenticular` on the four volcano
-Spots whose hourly score is `lenticular × peak(solar_elevation, −1.5, 10)`
-(the existing twilight curve), with its own thresholds from the same backfill.
-It will be rarer than either parent, which is the point. Sun azimuth already
-answers the deferred "which side" question for free: with the usual westerly
-the lens sits east of the summit and the sunset lights it from the
-photographer's side.
-
-Blocked on nothing; do it before item 16 so v3 can be judged on both.
-
-### 18. Aviation mountain-wave products as a confidence signal
+### 18. Aviation mountain-wave products as a confidence signal — **built**
 
 Pilots are told about the same waves we're trying to photograph. The Aviation
 Weather Center serves both as JSON with no key:
@@ -273,6 +253,31 @@ forecast-archive phenomena: if HRRR and the default disagree systematically on
 ---
 
 ## Shipped
+
+### Lead Time, "leave by", and lit lenticular — 2026-11-30
+
+**Lead Time (item 7).** Each score model declares `LEAD_TIME_HOURS` — fog 36,
+storm light 36, sunrise/sunset 48, lit lenticular 48, lenticular 60. An
+Exceptional window beyond it is tracked and shown (its card says so) but not
+pushed; the first pass that finds it in range announces it, once. An
+`announced` flag on the Opportunity replaces "alerted at Exceptional" as the
+push record, which also means a cancellation is only pushed for a window you
+were told about. The values are judgment calls; verdict data should set them.
+
+**"Leave by" (item 10).** Every Spot has a `drive_minutes` (first estimates —
+correct them), and every card and Exceptional push says *Leave by 05:25 (75 min
+drive) for the 07:00 peak*, timed to the Opportunity's own peak hour less
+`arrive_early_minutes` (20). Fixed in passing: card drivers were explained at
+the forecast-wide best hour, not the Opportunity's.
+
+**Lit lenticular (item 17).** `lenticular × peak(solar_elevation, −1.5°, 10°)`
+on the four volcanoes, with the daylight gate lowered to −6° since a lens at
+~5 km stays lit after ground sunset. Scored over the same 2021-04 → 2026-07
+archive as lenticular: raw p98 0.232 / p99.5 0.349, so the 0.25 / 0.35 floors
+bind — **≈6.0 Notable days and 1.9 Exceptional pushes a year**. Top days all
+sit at sun −1.5° to −3° under 65–100 km/h westerly cross-barrier flow and
+clear low cloud. Half of its Exceptional days are also lenticular-Exceptional
+days, so roughly one day a year pushes both; worth revisiting if that grates.
 
 ### The digest stopped silently skipping — 2026-09-17
 

@@ -19,6 +19,10 @@ ID = "storm_light"
 LABEL = "Storm light"
 EMOJI = "\N{CLOUD WITH LIGHTNING}️"
 SOURCE = "forecast_archive"
+# Lead Time: how far ahead an Exceptional window may push. A judgment call
+# until verdict data can test it. Convective timing and placement; skill beyond
+# ~1.5 days is low.
+LEAD_TIME_HOURS = 36
 VARIABLES = [
     "cape",
     "precipitation",

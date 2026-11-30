@@ -36,6 +36,8 @@ tier_overrides:
 merge_gap_hours: 6        # below-threshold gaps shorter than this don't split an Opportunity
 coalesce_gap_hours: 12    # same-phenomenon alerts whose windows are this close go out as one push
 forecast_days: 3
+# "Leave by" = peak hour − drive_minutes (per Spot) − this, to be set up in time.
+arrive_early_minutes: 20
 archive_retention_hours: 72  # how long past opportunities linger in the dashboard history
 
 # Health. A quiet board is the normal case here, so it is indistinguishable

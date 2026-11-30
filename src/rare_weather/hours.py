@@ -23,3 +23,10 @@ def prepare(
     h["local_date"] = [d.date().isoformat() for d in locals_]
     h["barrier_bearing"] = float(barrier_bearing)
     return h
+
+
+def peak_index(times: list[float], scores: list[float], start: float, end: float) -> int:
+    """Index of the best hour inside [start, end) — the Opportunity's own peak,
+    not the best hour anywhere in the forecast."""
+    inside = [i for i, t in enumerate(times) if start <= t < end] or range(len(times))
+    return max(inside, key=scores.__getitem__)

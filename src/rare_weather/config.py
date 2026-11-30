@@ -22,6 +22,8 @@ class Spot:
     # local barrier at right angles. Only meaningful for terrain-driven
     # Phenomena; the Cascade crest runs N-S, so westerly is the default.
     barrier_bearing: float = 270.0
+    # Typical drive from home base, minutes — what "leave by" is computed from.
+    drive_minutes: int | None = None
 
 
 @dataclass

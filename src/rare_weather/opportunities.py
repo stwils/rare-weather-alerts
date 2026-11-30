@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 TIER_ORDER = {"notable": 1, "exceptional": 2}
@@ -23,6 +23,7 @@ class Span:
     peak_score: float
     peak_index: int  # index of peak hour in the forecast series
     tier: str
+    peak_time: float = 0.0  # epoch of the peak hour
 
 
 @dataclass
@@ -43,6 +44,13 @@ class Opportunity:
     # was first and last seen — kept after the signal itself lapses, so the
     # archived record can be checked against ground truth.
     signals_seen: list[dict] = field(default_factory=list)
+    # Epoch of the best hour in the window — what "leave by" is timed against.
+    # None for Opportunities saved before it was tracked.
+    peak_time: float | None = None
+    # An Exceptional push has gone out for this Opportunity. Separate from
+    # `alerted_tier` because an Exceptional window beyond its Phenomenon's Lead
+    # Time is tracked silently and announced only once it comes within reach.
+    announced: bool = False
 
 
 def accumulate_signals(seen: list[dict], current: list[dict], now: float) -> list[dict]:
@@ -90,6 +98,7 @@ def spans_from_scores(
                 peak_score=peak,
                 peak_index=peak_i,
                 tier="exceptional" if peak >= thr_exceptional else "notable",
+                peak_time=times[peak_i],
             )
         )
     return spans
@@ -124,17 +133,14 @@ def reconcile(
         if match is not None:
             matched_spans.add(id(match))
             upgraded = TIER_ORDER[match.tier] > TIER_ORDER[opp.alerted_tier]
-            opp = Opportunity(
-                id=opp.id,
-                spot=opp.spot,
-                phenomenon=opp.phenomenon,
+            opp = replace(
+                opp,
                 start=match.start,
                 end=match.end,
                 peak_score=match.peak_score,
                 tier=match.tier,
                 alerted_tier=match.tier if upgraded else opp.alerted_tier,
-                signals=opp.signals,
-                signals_seen=opp.signals_seen,
+                peak_time=match.peak_time,
             )
             new_active.append(opp)
             if upgraded:
@@ -157,11 +163,44 @@ def reconcile(
                 peak_score=s.peak_score,
                 tier=s.tier,
                 alerted_tier=s.tier,
+                peak_time=s.peak_time,
             )
             new_active.append(opp)
             events.append({"type": "detected", "opp": opp, "span": s})
 
     return new_active, events
+
+
+def due_pushes(
+    active: list[Opportunity],
+    events: list[dict],
+    now: float,
+    lead_hours: dict[str, float],
+    scored_spots: set[str],
+) -> list[dict]:
+    """The pushes this pass owes, as events; marks pushed Opportunities announced.
+
+    An Exceptional Opportunity is announced once, on the first pass where it is
+    within its Phenomenon's Lead Time — which is its detection or upgrade when it
+    appears inside that horizon, or a later pass as an early-detected window
+    comes into range (reported as a detection). Beyond the Lead Time the
+    forecast has no useful skill, so it stays on the Dashboard but doesn't push.
+
+    Cancellations push only for announced Opportunities: you can't be told a
+    window fell apart that you were never told about. Opportunities at Spots
+    not scored this pass (fetch failed) wait, since the push needs drivers.
+    """
+    pushes = [e for e in events if e["type"] == "cancelled" and e["opp"].announced]
+    event_for = {id(e["opp"]): e for e in events if e["type"] in ("detected", "upgraded")}
+    for o in active:
+        if o.announced or o.tier != "exceptional" or o.spot not in scored_spots:
+            continue
+        if o.start - now > lead_hours.get(o.phenomenon, float("inf")) * 3600:
+            continue
+        e = event_for.get(id(o))
+        pushes.append({"type": e["type"] if e else "detected", "opp": o, "span": None})
+        o.announced = True
+    return pushes
 
 
 def archive_departures(
@@ -227,6 +266,10 @@ def load_state(path: Path) -> list[Opportunity]:
     for raw, o in zip(data.get("opportunities", []), opps):
         if "signals_seen" not in raw and data.get("updated") is not None:
             o.signals_seen = accumulate_signals([], o.signals, data["updated"])
+        # Before Lead Time gating, every Exceptional Opportunity was pushed on
+        # detection — so one saved then has already been announced.
+        if "announced" not in raw:
+            o.announced = o.alerted_tier == "exceptional"
     return opps
 
 

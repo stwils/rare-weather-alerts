@@ -3,6 +3,8 @@
 Contract per model module:
   ID, LABEL, EMOJI      identity
   SOURCE                backfill archive: "era5" | "forecast_archive"
+  LEAD_TIME_HOURS       how far ahead an Exceptional window may push (the
+                        Dashboard still shows the whole forecast window)
   VARIABLES             Open-Meteo hourly variables it reads
   score_hours(h)        list of hourly scores; h maps variable -> list, plus
                         derived keys: "time" (epoch), "solar_elevation" (deg),
@@ -40,6 +42,6 @@ def val(h: dict, key: str, i: int, default: float = 0.0) -> float:
     return default if v is None else float(v)
 
 
-from . import fog, lenticular, storm_light, sunrise_sunset  # noqa: E402
+from . import fog, lenticular, lit_lenticular, storm_light, sunrise_sunset  # noqa: E402
 
-MODELS = {m.ID: m for m in (fog, storm_light, sunrise_sunset, lenticular)}
+MODELS = {m.ID: m for m in (fog, storm_light, sunrise_sunset, lenticular, lit_lenticular)}

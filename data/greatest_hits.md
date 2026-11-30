@@ -102,3 +102,28 @@ days you remember as epic that are missing (or low) are score-model bugs.
 | 2025-11-03 | Mt. Jefferson | 0.57 | EXCEPTIONAL | cross-barrier 82 km/h (700hPa 88 from 249°), shear 8°, stability 15.1K, RH 76%, low/mid cloud 4/24% |
 | 2026-03-17 | Mt. Hood | 0.56 | EXCEPTIONAL | cross-barrier 96 km/h (700hPa 96 from 273°), shear 11°, stability 14.9K, RH 77%, low/mid cloud 16/11% |
 | 2021-10-27 | Mt. Jefferson | 0.53 | EXCEPTIONAL | cross-barrier 78 km/h (700hPa 84 from 291°), shear 5°, stability 14.5K, RH 69%, low/mid cloud 41/15% |
+
+## 🌄 Lit lenticular
+
+| Date | Best spot | Score | Tier | Drivers |
+|---|---|---|---|---|
+| 2025-10-31 | Mt. Hood | 0.78 | EXCEPTIONAL | sunset, sun -1.7° · cross-barrier 76 km/h (700hPa 76 from 267°), shear 6°, stability 16.2K, RH 69%, low/mid cloud 0/0% |
+| 2024-10-04 | Mt. St. Helens | 0.70 | EXCEPTIONAL | sunrise, sun -2.9° · cross-barrier 89 km/h (700hPa 98 from 245°), shear 1°, stability 12.7K, RH 69%, low/mid cloud 1/0% |
+| 2026-03-21 | Mt. Hood | 0.68 | EXCEPTIONAL | sunrise, sun -2.2° · cross-barrier 83 km/h (700hPa 83 from 270°), shear 8°, stability 14.4K, RH 67%, low/mid cloud 31/0% |
+| 2026-03-20 | Mt. Jefferson | 0.66 | EXCEPTIONAL | sunrise, sun -2.6° · cross-barrier 86 km/h (700hPa 86 from 267°), shear 8°, stability 11.0K, RH 64%, low/mid cloud 0/0% |
+| 2022-01-11 | Mt. Jefferson | 0.61 | EXCEPTIONAL | sunset, sun -2.7° · cross-barrier 88 km/h (700hPa 88 from 269°), shear 13°, stability 14.9K, RH 58%, low/mid cloud 0/0% |
+| 2026-03-29 | Mt. Jefferson | 0.59 | EXCEPTIONAL | sunrise, sun 0.4° · cross-barrier 98 km/h (700hPa 98 from 267°), shear 2°, stability 14.6K, RH 73%, low/mid cloud 4/8% |
+| 2024-09-26 | Mt. Adams | 0.57 | EXCEPTIONAL | sunset, sun -1.8° · cross-barrier 68 km/h (700hPa 68 from 268°), shear 0°, stability 14.3K, RH 63%, low/mid cloud 1/0% |
+| 2021-04-14 | Mt. Adams | 0.40 | EXCEPTIONAL | sunset, sun -2.1° · cross-barrier 63 km/h (700hPa 63 from 82°), shear 3°, stability 12.8K, RH 61%, low/mid cloud 7/2% |
+| 2024-10-01 | Mt. St. Helens | 0.37 | EXCEPTIONAL | sunset, sun -3.0° · cross-barrier 84 km/h (700hPa 86 from 281°), shear 2°, stability 15.9K, RH 52%, low/mid cloud 26/0% |
+| 2023-09-17 | Mt. Jefferson | 0.35 | EXCEPTIONAL | sunset, sun 1.7° · cross-barrier 66 km/h (700hPa 66 from 269°), shear 10°, stability 11.3K, RH 64%, low/mid cloud 0/0% |
+| 2023-06-16 | Mt. Hood | 0.35 | Notable | sunset, sun -1.2° · cross-barrier 54 km/h (700hPa 55 from 280°), shear 10°, stability 12.7K, RH 62%, low/mid cloud 0/0% |
+| 2025-12-14 | Mt. Hood | 0.33 | Notable | sunset, sun 2.6° · cross-barrier 68 km/h (700hPa 70 from 256°), shear 13°, stability 12.0K, RH 70%, low/mid cloud 0/0% |
+| 2024-01-14 | Mt. Adams | 0.33 | Notable | sunset, sun -3.1° · cross-barrier 53 km/h (700hPa 71 from 312°), shear 10°, stability 16.0K, RH 62%, low/mid cloud 0/0% |
+| 2021-11-30 | Mt. Hood | 0.32 | Notable | sunrise, sun -4.7° · cross-barrier 78 km/h (700hPa 90 from 300°), shear 4°, stability 15.6K, RH 54%, low/mid cloud 13/0% |
+| 2024-10-08 | Mt. St. Helens | 0.31 | Notable | sunrise, sun -3.8° · cross-barrier 53 km/h (700hPa 56 from 252°), shear 7°, stability 14.5K, RH 70%, low/mid cloud 0/0% |
+| 2026-03-24 | Mt. Jefferson | 0.31 | Notable | sunrise, sun -1.3° · cross-barrier 80 km/h (700hPa 82 from 258°), shear 9°, stability 13.9K, RH 69%, low/mid cloud 100/0% |
+| 2025-11-01 | Mt. Hood | 0.30 | Notable | sunset, sun -1.9° · cross-barrier 119 km/h (700hPa 121 from 258°), shear 3°, stability 19.0K, RH 60%, low/mid cloud 99/0% |
+| 2021-12-02 | Mt. St. Helens | 0.30 | Notable | sunrise, sun -5.8° · cross-barrier 76 km/h (700hPa 78 from 283°), shear 6°, stability 16.2K, RH 70%, low/mid cloud 54/0% |
+| 2021-11-25 | Mt. Hood | 0.30 | Notable | sunset, sun -5.8° · cross-barrier 84 km/h (700hPa 85 from 263°), shear 3°, stability 14.6K, RH 53%, low/mid cloud 0/0% |
+| 2021-09-26 | Mt. Jefferson | 0.29 | Notable | sunset, sun -1.5° · cross-barrier 79 km/h (700hPa 86 from 247°), shear 1°, stability 14.7K, RH 46%, low/mid cloud 0/0% |

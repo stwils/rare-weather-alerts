@@ -16,7 +16,7 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from . import aviation, dashboard, hours, notify, openmeteo, opportunities, thresholds
+from . import aviation, dashboard, hours, notify, openmeteo, opportunities, thresholds, travel
 from .config import Settings, Spot, load_settings, load_spots
 from .scores import MODELS
 
@@ -181,23 +181,25 @@ def run_once(dry_run: bool = False) -> None:
     retention = cfg.raw.get("archive_retention_hours", 72) * 3600
     archive = opportunities.archive_departures(archive, events, now, retention)
 
-    # Push only Exceptional cancellations/detections/upgrades; never plain expiry.
-    pushable = [
-        e
-        for e in events
-        if e["type"] in ("detected", "upgraded", "cancelled")
-        and e["opp"].alerted_tier == "exceptional"
-    ]
+    # Push only Exceptional lifecycle changes within each Phenomenon's Lead
+    # Time, and cancellations of windows already pushed; never plain expiry.
+    lead_hours = {p: m.LEAD_TIME_HOURS for p, m in MODELS.items()}
+    pushable = opportunities.due_pushes(active, events, now, lead_hours, set(collected))
     for group in _coalesce(pushable, cfg.coalesce_gap_hours):
         group.sort(key=lambda e: e["opp"].peak_score, reverse=True)
         best = group[0]
-        opp, span, etype = best["opp"], best["span"], best["type"]
+        opp, etype = best["opp"], best["type"]
+        spot = spot_by_id[opp.spot]
         others = ", ".join(spot_by_id[e["opp"].spot].name for e in group[1:])
-        explanation = (
-            "" if etype == "cancelled"
-            else MODELS[opp.phenomenon].explain(collected[opp.spot]["hours"], span.peak_index)
-        )
-        title, body = alert_text(etype, opp, spot_by_id[opp.spot].name, explanation, others, tz)
+        explanation = ""
+        if etype != "cancelled":
+            c = collected[opp.spot]
+            i = hours.peak_index(c["hours"]["time"], c["scores"][opp.phenomenon], opp.start, opp.end)
+            explanation = MODELS[opp.phenomenon].explain(c["hours"], i)
+            leave = travel.leave_by_text(opp, spot, now, travel.arrive_early(cfg), tz)
+            if leave:
+                explanation = f"{leave}\n{explanation}"
+        title, body = alert_text(etype, opp, spot.name, explanation, others, tz)
         notify.send(
             title, body, "exceptional", cfg.raw["notify"]["ntfy_url"], dry_run,
             click_url=_dashboard_url(cfg, dashboard.anchor(opp.spot, opp.phenomenon)),

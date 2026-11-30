@@ -20,6 +20,11 @@ ID = "fog"
 LABEL = "Fog"
 EMOJI = "\N{FOG}"
 SOURCE = "era5"
+# Lead Time: how far ahead an Exceptional window may push. A judgment call
+# until verdict data can test it. Radiation fog and marine stratus hinge on
+# overnight cooling and inversion timing that models place poorly beyond the
+# next night or so.
+LEAD_TIME_HOURS = 36
 VARIABLES = [
     "temperature_2m",
     "dew_point_2m",

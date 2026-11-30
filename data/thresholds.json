@@ -115,6 +115,11 @@
     "n_days": 1947,
     "p98": 0.2748,
     "p995": 0.3874
+   },
+   "lit_lenticular": {
+    "n_days": 1947,
+    "p98": 0.1247,
+    "p995": 0.1814
    }
   },
   "mt-hood": {
@@ -122,6 +127,11 @@
     "n_days": 1947,
     "p98": 0.3312,
     "p995": 0.559
+   },
+   "lit_lenticular": {
+    "n_days": 1947,
+    "p98": 0.1768,
+    "p995": 0.2848
    }
   },
   "mt-jefferson": {
@@ -129,6 +139,11 @@
     "n_days": 1947,
     "p98": 0.3175,
     "p995": 0.5331
+   },
+   "lit_lenticular": {
+    "n_days": 1947,
+    "p98": 0.1767,
+    "p995": 0.2568
    }
   },
   "mt-st-helens": {
@@ -136,6 +151,11 @@
     "n_days": 1947,
     "p98": 0.2816,
     "p995": 0.427
+   },
+   "lit_lenticular": {
+    "n_days": 1947,
+    "p98": 0.1412,
+    "p995": 0.2462
    }
   },
   "multnomah-falls": {
@@ -247,6 +267,17 @@
    ],
    "raw_exceptional": 0.5331,
    "raw_notable": 0.3841
+  },
+  "lit_lenticular": {
+   "exceptional": 0.35,
+   "n_days": 1947,
+   "notable": 0.25,
+   "percentiles": [
+    0.98,
+    0.995
+   ],
+   "raw_exceptional": 0.3486,
+   "raw_notable": 0.2321
   },
   "storm_light": {
    "exceptional": 0.5881,

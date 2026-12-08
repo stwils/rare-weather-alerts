@@ -1,6 +1,35 @@
 {
- "updated": 1796698700,
- "opportunities": [],
+ "updated": 1796739150,
+ "opportunities": [
+  {
+   "id": "mt-hood:lenticular:1796922000",
+   "spot": "mt-hood",
+   "phenomenon": "lenticular",
+   "start": 1796922000,
+   "end": 1796932800,
+   "peak_score": 0.4821549203217949,
+   "tier": "notable",
+   "alerted_tier": "notable",
+   "signals": [],
+   "signals_seen": [],
+   "peak_time": 1796929200,
+   "announced": false
+  },
+  {
+   "id": "mt-jefferson:lenticular:1796922000",
+   "spot": "mt-jefferson",
+   "phenomenon": "lenticular",
+   "start": 1796922000,
+   "end": 1796929200,
+   "peak_score": 0.6028286593328109,
+   "tier": "exceptional",
+   "alerted_tier": "exceptional",
+   "signals": [],
+   "signals_seen": [],
+   "peak_time": 1796925600,
+   "announced": true
+  }
+ ],
  "archive": [
   {
    "spot": "mt-hood",
@@ -13,12 +42,11 @@
    "archived_at": 1796698514.2171862
   }
  ],
- "last_digest": "2026-12-07",
+ "last_digest": "2026-12-08",
  "pass_times": [
-  1796529077,
-  1796562858,
   1796611817,
   1796648670,
-  1796698514
+  1796698514,
+  1796739148
  ]
 }

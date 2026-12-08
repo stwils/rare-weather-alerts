@@ -1,29 +1,24 @@
 {
- "updated": 1796648672,
- "opportunities": [
+ "updated": 1796698700,
+ "opportunities": [],
+ "archive": [
   {
-   "id": "mt-hood:lenticular:1796835600",
    "spot": "mt-hood",
    "phenomenon": "lenticular",
    "start": 1796835600,
    "end": 1796839200,
    "peak_score": 0.4775471370880871,
    "tier": "notable",
-   "alerted_tier": "notable",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1796835600,
-   "announced": false
+   "outcome": "cancelled",
+   "archived_at": 1796698514.2171862
   }
  ],
- "archive": [],
- "last_digest": "2026-12-06",
+ "last_digest": "2026-12-07",
  "pass_times": [
-  1796488401,
-  1796510882,
   1796529077,
   1796562858,
   1796611817,
-  1796648670
+  1796648670,
+  1796698514
  ]
 }

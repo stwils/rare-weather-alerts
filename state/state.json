@@ -1,5 +1,5 @@
 {
- "updated": 1797045181,
+ "updated": 1797101456,
  "opportunities": [],
  "archive": [
   {
@@ -11,33 +11,13 @@
    "tier": "notable",
    "outcome": "cancelled",
    "archived_at": 1797045178.2867923
-  },
-  {
-   "spot": "mt-hood",
-   "phenomenon": "lenticular",
-   "start": 1796925600,
-   "end": 1796932800,
-   "peak_score": 0.5838390290711241,
-   "tier": "exceptional",
-   "outcome": "cancelled",
-   "archived_at": 1796819857.3855512
-  },
-  {
-   "spot": "mt-jefferson",
-   "phenomenon": "lenticular",
-   "start": 1796925600,
-   "end": 1796940000,
-   "peak_score": 0.5522282170384937,
-   "tier": "exceptional",
-   "outcome": "cancelled",
-   "archived_at": 1796819857.3855512
   }
  ],
- "last_digest": "2026-12-11",
+ "last_digest": "2026-12-12",
  "pass_times": [
-  1796873827,
   1796928831,
   1796982029,
-  1797045178
+  1797045178,
+  1797101451
  ]
 }

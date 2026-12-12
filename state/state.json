@@ -1,22 +1,17 @@
 {
- "updated": 1796982031,
- "opportunities": [
+ "updated": 1797045181,
+ "opportunities": [],
+ "archive": [
   {
-   "id": "sauvie-island:fog:1797091200",
    "spot": "sauvie-island",
    "phenomenon": "fog",
    "start": 1797091200,
    "end": 1797094800,
    "peak_score": 0.8496655555555556,
    "tier": "notable",
-   "alerted_tier": "notable",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1797091200,
-   "announced": false
-  }
- ],
- "archive": [
+   "outcome": "cancelled",
+   "archived_at": 1797045178.2867923
+  },
   {
    "spot": "mt-hood",
    "phenomenon": "lenticular",
@@ -38,11 +33,11 @@
    "archived_at": 1796819857.3855512
   }
  ],
- "last_digest": "2026-12-10",
+ "last_digest": "2026-12-11",
  "pass_times": [
-  1796819857,
   1796873827,
   1796928831,
-  1796982029
+  1796982029,
+  1797045178
  ]
 }

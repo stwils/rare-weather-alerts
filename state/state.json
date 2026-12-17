@@ -1,64 +1,82 @@
 {
- "updated": 1797503230,
+ "updated": 1797526365,
  "opportunities": [
   {
-   "id": "mt-hood:lenticular:1797552000",
+   "id": "mt-jefferson:lenticular:1797541200",
+   "spot": "mt-jefferson",
+   "phenomenon": "lenticular",
+   "start": 1797548400,
+   "end": 1797555600,
+   "peak_score": 0.5923260677389393,
+   "tier": "exceptional",
+   "alerted_tier": "exceptional",
+   "signals": [],
+   "signals_seen": [],
+   "peak_time": 1797548400,
+   "announced": true
+  },
+  {
+   "id": "mt-jefferson:lit_lenticular:1797555600",
+   "spot": "mt-jefferson",
+   "phenomenon": "lit_lenticular",
+   "start": 1797552000,
+   "end": 1797555600,
+   "peak_score": 0.2680963279090483,
+   "tier": "notable",
+   "alerted_tier": "exceptional",
+   "signals": [],
+   "signals_seen": [],
+   "peak_time": 1797552000,
+   "announced": true
+  },
+  {
+   "id": "mt-adams:lenticular:1797544800",
+   "spot": "mt-adams",
+   "phenomenon": "lenticular",
+   "start": 1797544800,
+   "end": 1797548400,
+   "peak_score": 0.4639683214286577,
+   "tier": "notable",
+   "alerted_tier": "notable",
+   "signals": [
+    {
+     "name": "wave_airmet",
+     "text": "wave AIRMET active"
+    }
+   ],
+   "signals_seen": [
+    {
+     "name": "wave_airmet",
+     "text": "wave AIRMET active",
+     "first_seen": 1797526362.172044,
+     "last_seen": 1797526362.172044
+    }
+   ],
+   "peak_time": 1797544800,
+   "announced": false
+  }
+ ],
+ "archive": [
+  {
    "spot": "mt-hood",
    "phenomenon": "lenticular",
    "start": 1797541200,
    "end": 1797555600,
    "peak_score": 0.46411679153902285,
    "tier": "notable",
-   "alerted_tier": "exceptional",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1797541200,
-   "announced": true
+   "outcome": "cancelled",
+   "archived_at": 1797526362.172044
   },
   {
-   "id": "mt-hood:lit_lenticular:1797552000",
    "spot": "mt-hood",
    "phenomenon": "lit_lenticular",
    "start": 1797552000,
    "end": 1797555600,
    "peak_score": 0.2585748527066015,
    "tier": "notable",
-   "alerted_tier": "notable",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1797552000,
-   "announced": false
+   "outcome": "cancelled",
+   "archived_at": 1797526362.172044
   },
-  {
-   "id": "mt-jefferson:lenticular:1797541200",
-   "spot": "mt-jefferson",
-   "phenomenon": "lenticular",
-   "start": 1797541200,
-   "end": 1797555600,
-   "peak_score": 0.433844281533261,
-   "tier": "notable",
-   "alerted_tier": "notable",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1797541200,
-   "announced": false
-  },
-  {
-   "id": "mt-jefferson:lit_lenticular:1797555600",
-   "spot": "mt-jefferson",
-   "phenomenon": "lit_lenticular",
-   "start": 1797555600,
-   "end": 1797559200,
-   "peak_score": 0.43969433985693857,
-   "tier": "exceptional",
-   "alerted_tier": "exceptional",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1797555600,
-   "announced": true
-  }
- ],
- "archive": [
   {
    "spot": "mt-hood",
    "phenomenon": "lenticular",
@@ -70,13 +88,13 @@
    "archived_at": 1797397927.1225286
   }
  ],
- "last_digest": "2026-12-16",
+ "last_digest": "2026-12-17",
  "pass_times": [
-  1797333636,
   1797397927,
   1797437797,
   1797462845,
   1797478127,
-  1797503225
+  1797503225,
+  1797526362
  ]
 }

@@ -1,18 +1,18 @@
 {
- "updated": 1797478130,
+ "updated": 1797503230,
  "opportunities": [
   {
    "id": "mt-hood:lenticular:1797552000",
    "spot": "mt-hood",
    "phenomenon": "lenticular",
-   "start": 1797552000,
+   "start": 1797541200,
    "end": 1797555600,
-   "peak_score": 0.5695291282503329,
-   "tier": "exceptional",
+   "peak_score": 0.46411679153902285,
+   "tier": "notable",
    "alerted_tier": "exceptional",
    "signals": [],
    "signals_seen": [],
-   "peak_time": 1797552000,
+   "peak_time": 1797541200,
    "announced": true
   },
   {
@@ -21,7 +21,7 @@
    "phenomenon": "lit_lenticular",
    "start": 1797552000,
    "end": 1797555600,
-   "peak_score": 0.3287212554904359,
+   "peak_score": 0.2585748527066015,
    "tier": "notable",
    "alerted_tier": "notable",
    "signals": [],
@@ -34,14 +34,28 @@
    "spot": "mt-jefferson",
    "phenomenon": "lenticular",
    "start": 1797541200,
-   "end": 1797544800,
-   "peak_score": 0.452638191335247,
+   "end": 1797555600,
+   "peak_score": 0.433844281533261,
    "tier": "notable",
    "alerted_tier": "notable",
    "signals": [],
    "signals_seen": [],
    "peak_time": 1797541200,
    "announced": false
+  },
+  {
+   "id": "mt-jefferson:lit_lenticular:1797555600",
+   "spot": "mt-jefferson",
+   "phenomenon": "lit_lenticular",
+   "start": 1797555600,
+   "end": 1797559200,
+   "peak_score": 0.43969433985693857,
+   "tier": "exceptional",
+   "alerted_tier": "exceptional",
+   "signals": [],
+   "signals_seen": [],
+   "peak_time": 1797555600,
+   "announced": true
   }
  ],
  "archive": [
@@ -62,6 +76,7 @@
   1797397927,
   1797437797,
   1797462845,
-  1797478127
+  1797478127,
+  1797503225
  ]
 }

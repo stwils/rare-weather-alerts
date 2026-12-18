@@ -1,35 +1,31 @@
 {
- "updated": 1797553645,
+ "updated": 1797573210,
  "opportunities": [
   {
    "id": "mt-jefferson:lenticular:1797541200",
    "spot": "mt-jefferson",
    "phenomenon": "lenticular",
    "start": 1797544800,
-   "end": 1797555600,
-   "peak_score": 0.4845907356185355,
-   "tier": "notable",
+   "end": 1797552000,
+   "peak_score": 0.5391954313496092,
+   "tier": "exceptional",
    "alerted_tier": "exceptional",
    "signals": [],
    "signals_seen": [],
-   "peak_time": 1797552000,
+   "peak_time": 1797548400,
    "announced": true
-  },
+  }
+ ],
+ "archive": [
   {
-   "id": "mt-jefferson:lit_lenticular:1797555600",
    "spot": "mt-jefferson",
    "phenomenon": "lit_lenticular",
    "start": 1797552000,
    "end": 1797559200,
    "peak_score": 0.26493805154129885,
    "tier": "notable",
-   "alerted_tier": "exceptional",
-   "signals": [
-    {
-     "name": "wave_airmet",
-     "text": "wave AIRMET active"
-    }
-   ],
+   "outcome": "ended",
+   "archived_at": 1797573019.1260543,
    "signals_seen": [
     {
      "name": "wave_airmet",
@@ -37,40 +33,28 @@
      "first_seen": 1797541578.5419984,
      "last_seen": 1797553640.4365256
     }
-   ],
-   "peak_time": 1797555600,
-   "announced": true
+   ]
   },
   {
-   "id": "mt-hood:lenticular:1797544800",
    "spot": "mt-hood",
    "phenomenon": "lenticular",
    "start": 1797552000,
    "end": 1797555600,
    "peak_score": 0.5663115420861374,
    "tier": "exceptional",
-   "alerted_tier": "exceptional",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1797552000,
-   "announced": true
+   "outcome": "ended",
+   "archived_at": 1797573019.1260543
   },
   {
-   "id": "mt-hood:lit_lenticular:1797552000",
    "spot": "mt-hood",
    "phenomenon": "lit_lenticular",
    "start": 1797552000,
    "end": 1797555600,
    "peak_score": 0.32686412666053327,
    "tier": "notable",
-   "alerted_tier": "exceptional",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1797552000,
-   "announced": true
-  }
- ],
- "archive": [
+   "outcome": "ended",
+   "archived_at": 1797573019.1260543
+  },
   {
    "spot": "mt-adams",
    "phenomenon": "lenticular",
@@ -122,13 +106,13 @@
  ],
  "last_digest": "2026-12-17",
  "pass_times": [
-  1797397927,
   1797437797,
   1797462845,
   1797478127,
   1797503225,
   1797526362,
   1797541578,
-  1797553640
+  1797553640,
+  1797573019
  ]
 }

@@ -1,22 +1,17 @@
 {
- "updated": 1797573210,
- "opportunities": [
+ "updated": 1797596987,
+ "opportunities": [],
+ "archive": [
   {
-   "id": "mt-jefferson:lenticular:1797541200",
    "spot": "mt-jefferson",
    "phenomenon": "lenticular",
    "start": 1797544800,
    "end": 1797552000,
    "peak_score": 0.5391954313496092,
    "tier": "exceptional",
-   "alerted_tier": "exceptional",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1797548400,
-   "announced": true
-  }
- ],
- "archive": [
+   "outcome": "ended",
+   "archived_at": 1797596985.2288535
+  },
   {
    "spot": "mt-jefferson",
    "phenomenon": "lit_lenticular",
@@ -113,6 +108,7 @@
   1797526362,
   1797541578,
   1797553640,
-  1797573019
+  1797573019,
+  1797596985
  ]
 }

@@ -1,5 +1,5 @@
 {
- "updated": 1797642664,
+ "updated": 1797663200,
  "opportunities": [],
  "archive": [
   {
@@ -87,21 +87,10 @@
    "tier": "notable",
    "outcome": "cancelled",
    "archived_at": 1797526362.172044
-  },
-  {
-   "spot": "mt-hood",
-   "phenomenon": "lenticular",
-   "start": 1797458400,
-   "end": 1797462000,
-   "peak_score": 0.4159374772981501,
-   "tier": "notable",
-   "outcome": "cancelled",
-   "archived_at": 1797397927.1225286
   }
  ],
  "last_digest": "2026-12-18",
  "pass_times": [
-  1797478127,
   1797503225,
   1797526362,
   1797541578,
@@ -110,6 +99,7 @@
   1797596985,
   1797616285,
   1797630664,
-  1797642663
+  1797642663,
+  1797663196
  ]
 }

@@ -1,5 +1,5 @@
 {
- "updated": 1797795153,
+ "updated": 1797806839,
  "opportunities": [],
  "archive": [
   {
@@ -49,29 +49,10 @@
    "tier": "notable",
    "outcome": "ended",
    "archived_at": 1797573019.1260543
-  },
-  {
-   "spot": "mt-adams",
-   "phenomenon": "lenticular",
-   "start": 1797544800,
-   "end": 1797548400,
-   "peak_score": 0.4639683214286577,
-   "tier": "notable",
-   "outcome": "cancelled",
-   "archived_at": 1797541578.5419984,
-   "signals_seen": [
-    {
-     "name": "wave_airmet",
-     "text": "wave AIRMET active",
-     "first_seen": 1797526362.172044,
-     "last_seen": 1797526362.172044
-    }
-   ]
   }
  ],
  "last_digest": "2026-12-20",
  "pass_times": [
-  1797630664,
   1797642663,
   1797663196,
   1797685548,
@@ -81,6 +62,7 @@
   1797732998,
   1797756081,
   1797779498,
-  1797795139
+  1797795139,
+  1797806643
  ]
 }

@@ -1,22 +1,9 @@
 {
- "updated": 1797842673,
+ "updated": 1797879043,
  "opportunities": [],
- "archive": [
-  {
-   "spot": "mt-jefferson",
-   "phenomenon": "lenticular",
-   "start": 1797544800,
-   "end": 1797552000,
-   "peak_score": 0.5391954313496092,
-   "tier": "exceptional",
-   "outcome": "ended",
-   "archived_at": 1797596985.2288535
-  }
- ],
- "last_digest": "2026-12-20",
+ "archive": [],
+ "last_digest": "2026-12-21",
  "pass_times": [
-  1797685548,
-  1797701627,
   1797712135,
   1797722678,
   1797732998,
@@ -25,6 +12,7 @@
   1797795139,
   1797806643,
   1797818276,
-  1797842670
+  1797842670,
+  1797879040
  ]
 }

@@ -1,17 +1,31 @@
 {
- "updated": 1798484200,
- "opportunities": [],
+ "updated": 1798510922,
+ "opportunities": [
+  {
+   "id": "cannon-beach:storm_light:1798671600",
+   "spot": "cannon-beach",
+   "phenomenon": "storm_light",
+   "start": 1798671600,
+   "end": 1798675200,
+   "peak_score": 0.5039772727272728,
+   "tier": "notable",
+   "alerted_tier": "notable",
+   "signals": [],
+   "signals_seen": [],
+   "peak_time": 1798671600,
+   "announced": false
+  }
+ ],
  "archive": [],
  "last_digest": "2026-12-28",
  "pass_times": [
-  1798312955,
-  1798325927,
   1798338391,
   1798363275,
   1798389162,
   1798405033,
   1798419267,
   1798444631,
-  1798484002
+  1798484002,
+  1798510733
  ]
 }

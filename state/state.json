@@ -1,5 +1,5 @@
 {
- "updated": 1798510922,
+ "updated": 1798538223,
  "opportunities": [
   {
    "id": "cannon-beach:storm_light:1798671600",
@@ -7,7 +7,7 @@
    "phenomenon": "storm_light",
    "start": 1798671600,
    "end": 1798675200,
-   "peak_score": 0.5039772727272728,
+   "peak_score": 0.5497431506849315,
    "tier": "notable",
    "alerted_tier": "notable",
    "signals": [],
@@ -19,13 +19,12 @@
  "archive": [],
  "last_digest": "2026-12-28",
  "pass_times": [
-  1798338391,
-  1798363275,
   1798389162,
   1798405033,
   1798419267,
   1798444631,
   1798484002,
-  1798510733
+  1798510733,
+  1798538211
  ]
 }

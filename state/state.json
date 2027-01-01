@@ -1,42 +1,27 @@
 {
- "updated": 1798798276,
- "opportunities": [
+ "updated": 1798828066,
+ "opportunities": [],
+ "archive": [
   {
-   "id": "mt-jefferson:lenticular:1798995600",
    "spot": "mt-jefferson",
    "phenomenon": "lenticular",
    "start": 1798995600,
    "end": 1798999200,
    "peak_score": 0.5566289611850135,
    "tier": "exceptional",
-   "alerted_tier": "exceptional",
-   "signals": [],
-   "signals_seen": [],
-   "peak_time": 1798995600,
-   "announced": true
-  }
- ],
- "archive": [
-  {
-   "spot": "cannon-beach",
-   "phenomenon": "storm_light",
-   "start": 1798671600,
-   "end": 1798675200,
-   "peak_score": 0.5497431506849315,
-   "tier": "notable",
    "outcome": "cancelled",
-   "archived_at": 1798566762.66817
+   "archived_at": 1798828063.0480654
   }
  ],
- "last_digest": "2026-12-31",
+ "last_digest": "2027-01-01",
  "pass_times": [
-  1798631125,
   1798658677,
   1798677468,
   1798701478,
   1798731611,
   1798753791,
   1798771067,
-  1798798274
+  1798798274,
+  1798828063
  ]
 }
